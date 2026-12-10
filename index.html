@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171020">
+  <title>Grammy 2027 Predictions</title>
+  <link rel="stylesheet" href="style.css">
+  <meta name="description" content="Grammy 2027 Predictions: bolão musical bilíngue entre amigos.">
+  <script src="script.js" defer></script>
+  <script src="auth.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home">✦ GRAMMY <span>2027</span></a>
+    <nav aria-label="Navigation"><a href="#home" data-i18n="navHome">Início</a><a href="#predictions" data-i18n="navPredictions">Palpites</a><a href="#ranking" data-i18n="navRanking">Ranking</a><a href="#admin" class="adminNav" data-i18n="navAdmin" hidden>Admin</a><a href="#account" data-i18n="accountTab">Conta</a></nav>
+    <button id="langBtn" class="lang" type="button" aria-label="Change language">🇺🇸 EN</button>
+  </header>
+  <main>
+    <section class="hero tab-pane" id="home">
+      <div class="hero-inner"><p class="eyebrow" data-i18n="eyebrow">O BOLÃO MUSICAL DO ANO ✦</p><h1>GRAMMY<br><em>2027</em></h1><p class="hero-sub" data-i18n="heroSub">Seus favoritos. Seus palpites. Seu momento de brilhar.</p><div class="hero-actions"><a class="btn primary" href="#predictions" data-i18n="cta">FAZER MEUS PALPITES ↗</a><a class="btn secondary" href="#ranking" data-i18n="viewRanking">VER RANKING</a></div><div class="hero-stats"><div><strong id="heroPlayers">0</strong><small data-i18n="playersStat">PARTICIPANTES</small></div><div><strong id="heroCategories">0</strong><small data-i18n="categoriesStat">CATEGORIAS</small></div><div><strong id="heroPoints">0</strong><small data-i18n="pointsStat">PONTOS POSSÍVEIS</small></div></div><p class="hero-note" data-i18n="demoNote">Versão de demonstração: dados salvos apenas neste navegador.</p></div>
+      <div class="disc" aria-hidden="true"><div class="disc-center">✦</div></div>
+    </section>
+    <section class="section tab-pane" id="predictions"><div class="section-heading"><div><p class="eyebrow" data-i18n="stepOne">01 / ESCOLHA SEUS FAVORITOS</p><h2 data-i18n="predTitle">Seus palpites <span>🎧</span></h2></div><span class="pill" id="deadlineLabel"></span></div>
+      <div class="entry legacy-entry" hidden><label for="nickname" data-i18n="nickLabel">Seu apelido</label><div class="entry-row"><input id="nickname" maxlength="24" autocomplete="nickname" placeholder="Ex.: Ricardo" aria-label="Nickname"><button id="loadBtn" class="btn secondary" type="button" data-i18n="load">CARREGAR</button></div><small data-i18n="nickHelp">Use sempre o mesmo apelido neste navegador para editar seus palpites.</small></div>
+      <div class="profile-settings"><label for="avatar" data-i18n="avatarLabel">Seu avatar</label><select id="avatar"><option>🎧</option><option>🎤</option><option>💜</option><option>💚</option><option>🌟</option><option>🪩</option><option>🔥</option></select><label for="color" data-i18n="colorLabel">Sua cor</label><input id="color" type="color" value="#c5ff49"></div><div class="special-tip" data-i18n="specialTip">🔥 Escolha uma categoria para valer o dobro dos pontos!</div><div id="categoryCards" class="cards"></div><button id="saveBtn" class="btn primary save" type="button" data-i18n="save">SALVAR PALPITES ✦</button><p id="predictionStatus" class="status" role="status" aria-live="polite"></p><p class="muted" data-i18n="loginToVote">Entre na sua conta para salvar os palpites.</p>
+    </section>
+    <section class="section ranking-section tab-pane" id="ranking"><p class="eyebrow" data-i18n="stepTwo">02 / A DISPUTA</p><h2 data-i18n="rankingTitle">Hall da fama <span>🏆</span></h2><p class="muted" data-i18n="rankingHelp">Confira a pontuação e os palpites públicos dos participantes.</p><div class="ranking-controls"><input id="rankingSearch" type="search" placeholder="Buscar participante / Search player" aria-label="Buscar participante"><span id="rankingCount"></span></div><div id="rankingList" class="ranking-list"></div><div id="publicPicks" class="public-picks" aria-live="polite"></div><div class="vote-stats"><h3 data-i18n="voteTitle">Termômetro dos palpites 📊</h3><div id="voteStats"></div></div></section>
+    <section class="section admin-section tab-pane" id="admin"><p class="eyebrow" data-i18n="stepThree">03 / BASTIDORES</p><h2 data-i18n="adminTitle">Painel admin <span>⚙️</span></h2><p class="muted" data-i18n="adminWarning">Protótipo local: este painel não tem autenticação e não deve ser usado como administração segura em produção.</p><div class="admin-box"><label for="deadline" data-i18n="deadline">Prazo para palpites</label><input id="deadline" type="datetime-local"><div id="adminCategories"></div><div class="admin-actions"><button id="addCategoryBtn" class="btn secondary" type="button" data-i18n="addCategory">+ CATEGORIA</button><button id="adminSaveBtn" class="btn primary" type="button" data-i18n="saveSettings">SALVAR CONFIGURAÇÕES</button></div><p id="adminStatus" class="status" role="status"></p><button type="button" id="exportBtn" class="tiny-btn" data-i18n="exportData">Exportar backup JSON</button></div></section>
+<section class="section tab-pane" id="account"><p class="eyebrow">GRAMMY 2027 ✦</p><h2 data-i18n="accountTitle">Minha conta 🔐</h2><p class="muted" data-i18n="accountHelp">Crie uma conta com usuário e senha, sem e-mail.</p><div id="accountSignedOut" class="auth-grid"><form id="loginForm" class="auth-card"><h3 data-i18n="signIn">Entrar</h3><label data-i18n="username">Usuário</label><input name="username" autocomplete="username" minlength="3" maxlength="24" required><label data-i18n="password">Senha</label><input name="password" type="password" autocomplete="current-password" minlength="8" required><button class="btn primary" type="submit" data-i18n="signIn">Entrar</button></form><form id="registerForm" class="auth-card"><h3 data-i18n="createAccount">Criar conta</h3><label data-i18n="username">Usuário</label><input name="username" autocomplete="username" minlength="3" maxlength="24" required><label data-i18n="password">Senha</label><input name="password" type="password" autocomplete="new-password" minlength="8" required><button class="btn secondary" type="submit" data-i18n="createAccount">Criar conta</button></form></div><div id="accountSignedIn" class="auth-card" hidden><h3 id="welcomeName"></h3><p id="accountRole"></p><button id="logoutBtn" type="button" class="btn secondary" data-i18n="logout">Sair</button></div><p id="authStatus" class="status" role="status" aria-live="polite"></p></section>
+  </main><footer>GRAMMY 2027 PREDICTIONS <span>✦</span> <span data-i18n="footer">Feito para brincar com os amigos.</span></footer>
+</body>
+</html>

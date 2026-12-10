@@ -1,0 +1,32 @@
+GRAMMY 2027 PREDICTIONS - V3.0 (PREVIA LOCAL)
+
+ARQUIVOS PARA GITHUB PAGES
+- index.html
+- style.css
+- script.js
+- auth.js (NOVO, OBRIGATORIO)
+
+ATUALIZAR
+1. Substitua os 3 arquivos antigos e envie tambem auth.js.
+2. Commit changes no GitHub; espere o Pages atualizar.
+3. Abra o site em HTTPS e recarregue a pagina.
+
+O QUE FUNCIONA
+- Abas separadas: Inicio, Palpites, Ranking, Conta, Admin.
+- Cadastro e login com usuario/senha, sem e-mail, neste navegador.
+- Primeira conta criada no navegador recebe perfil admin de demonstracao.
+- Aba Admin aparece apenas para essa conta na interface.
+- Todas as 19 categorias e 108 indicacoes personalizadas permanecem.
+
+AVISO CRITICO: NAO E AUTENTICACAO REAL
+- As contas e hashes de senha ficam no localStorage do navegador.
+- Qualquer pessoa pode alterar o armazenamento e contornar a interface.
+- Dados, contas, ranking e admin NAO sao compartilhados entre dispositivos.
+- Nao use senhas pessoais, reutilizadas ou confidenciais.
+- NAO divulgue como um bolao multiplayer com admin seguro.
+
+PARA LOGIN REAL E MULTIPLAYER
+E necessario um servidor/backend com armazenamento central,
+verificacao de senha no servidor, sessoes e permissoes administrativas.
+GitHub Pages hospeda apenas arquivos estaticos. A etapa de backend
+ainda nao foi implementada nesta versao.

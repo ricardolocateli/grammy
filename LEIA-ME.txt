@@ -1,0 +1,27 @@
+GRAMMY 2027 PREDICTIONS - VERSAO 2.0
+
+PUBLICACAO NO GITHUB
+1. Abra seu repositorio no GitHub.
+2. Envie index.html, style.css e script.js para a raiz do repositorio, substituindo os arquivos anteriores.
+3. Aguarde a atualizacao do GitHub Pages.
+4. Atualize a pagina com Ctrl+Shift+R caso veja a versao antiga.
+
+FUNCIONALIDADES
+- Interface em portugues e ingles.
+- Perfil local com apelido, avatar e cor.
+- Categoria especial com pontuacao em dobro.
+- Ranking, busca, votos percentuais e painel de configuracoes.
+- Exportacao de backup JSON.
+
+LIMITACOES IMPORTANTES
+- Dados permanecem no navegador/dispositivo atual (localStorage).
+- Nao ha sincronizacao entre dispositivos.
+- Apelidos nao sao autenticados e podem ser usados por outras pessoas.
+- O painel de administracao nao possui controle de acesso.
+- A data limite depende do relogio do dispositivo, nao de um servidor.
+- Os indicados sao exemplos ficticios, nao nomeacoes oficiais.
+
+ANTES DE CONVIDAR OS AMIGOS
+Configurar um backend com autenticacao, regras de seguranca e gravacao compartilhada
+(Firebase Auth + Firestore sao uma opcao). Nao use este prototipo como
+bolao compartilhado ou para apostas envolvendo dinheiro.

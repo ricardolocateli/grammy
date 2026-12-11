@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    // REPLACE THE PLACEHOLDER WITH YOUR UID BEFORE PUBLISHING.
+    function admin() { return signedIn() && request.auth.uid == 'PASTE_YOUR_ADMIN_UID_HERE'; }
+    function beforeDeadline() {
+      return exists(/databases/$(database)/documents/settings/game)
+        && (get(/databases/$(database)/documents/settings/game).data.deadline == null
+            || request.time < get(/databases/$(database)/documents/settings/game).data.deadline);
+    }
+    match /settings/game {
+      allow read: if signedIn();
+      allow write: if admin();
+    }
+    match /nicknames/{name} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid && name.matches('^[a-z0-9_-]{3,24}$');
+      allow update, delete: if false;
+    }
+    match /profiles/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || admin());
+      allow create: if signedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['uid','nickname','slug'])
+        && request.resource.data.uid == userId
+        && request.resource.data.nickname.matches('^[A-Za-z0-9_-]{3,24}$')
+        && request.resource.data.slug.matches('^[a-z0-9_-]{3,24}$')
+        && getAfter(/databases/$(database)/documents/nicknames/$(request.resource.data.slug)).data.uid == userId;
+      allow update, delete: if false;
+    }
+    match /picks/{userId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == userId && beforeDeadline()
+        && exists(/databases/$(database)/documents/profiles/$(userId))
+        && request.resource.data.keys().hasOnly(['uid','nickname','picks','updatedAt'])
+        && request.resource.data.uid == userId
+        && request.resource.data.nickname == get(/databases/$(database)/documents/profiles/$(userId)).data.nickname
+        && request.resource.data.picks is map
+        && request.resource.data.picks.size() <= 19
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}

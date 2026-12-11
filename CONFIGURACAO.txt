@@ -1,0 +1,37 @@
+GRAMMY 2027 - VERSAO 3.1 / FIREBASE ONLINE
+
+ARQUIVOS DO SITE PARA O GITHUB PAGES:
+index.html, style.css, app.js, defaults.js, settings.js, firebase-config.js
+(Nao use os antigos script.js e auth.js: esta versao os substitui.)
+
+ATENCAO: AINDA E PRECISO CONFIGURAR O UID ADMIN E AS REGRAS.
+
+1. Suba os seis arquivos acima na RAIZ do seu repositorio GitHub.
+2. Abra o site publicado via HTTPS, entre na aba CONTA e copie o UID
+   que aparece abaixo do formulario. Faca isso no navegador que sera
+   usado como administrador. NAO limpe os dados desse navegador.
+3. No arquivo settings.js, substitua PASTE_YOUR_ADMIN_UID_HERE pelo UID.
+4. No Firebase Console > Firestore Database > Regras, cole o conteudo
+   de firestore.rules e substitua o MESMO placeholder pelo UID.
+   Clique em PUBLICAR. Nao publique regras abertas/test mode.
+5. Recarregue o site. Crie a conta local 'admin' com PIN de 6 digitos.
+6. Abra a aba ADMIN e clique SALVAR CONFIGURACOES para publicar
+   as 19 categorias e 108 indicacoes no Firestore.
+7. Teste com outro navegador ou celular, criando um apelido diferente.
+   Confirme as categorias uma a uma e veja o ranking online.
+
+IMPORTANTE:
+- Apelido + PIN nao e login online seguro. O PIN fica apenas no navegador
+  como hash local e NAO e enviado ao Firestore. Um usuario avancado
+  pode contornar a trava local no proprio dispositivo.
+- Firebase Authentication ANONIMO identifica o navegador. Se apagar os
+  dados ou mudar de dispositivo, nao podera recuperar essa conta.
+- O UID admin e protegido pelas regras do Firestore, nao pelo PIN.
+- Nao compartilhe o navegador admin nem seu armazenamento de sessao.
+- As regras precisam ser publicadas antes do multiplayer funcionar.
+- O prazo final e aplicado nas regras do servidor, mas os palpites
+  precisam de regras mais estritas se houver apostas com dinheiro.
+- A lista de indicados foi fornecida pelo organizador, nao e uma lista
+  verificada de indicacoes oficiais do Grammy.
+- Se as regras do Firestore forem recusadas pelo console, nao as
+  simplifique para allow read, write: if true; solicite revisao.

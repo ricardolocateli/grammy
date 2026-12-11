@@ -1,0 +1,38 @@
+GRAMMY 2027 - SEM PAINEL ADMINISTRATIVO
+
+ARQUIVOS PARA GITHUB PAGES:
+index.html, style.css, app.js, defaults.js, firebase-config.js
+
+O QUE FOI REMOVIDO:
+- Aba Admin, login especial admin e UID privilegiado.
+- Arquivo settings.js e qualquer edicao de categorias pelo site.
+- Dependencia da colecao settings/game no Firestore.
+
+EDICOES DIRETAMENTE PELO CODIGO:
+- defaults.js: nomes PT/EN, indicados, pontuacoes e vencedores.
+- Em cada categoria, winner: "" indica resultado nao anunciado.
+  Para registrar o resultado, use exatamente um dos textos de nominees.
+- app.js: DEADLINE_ISO (ex.: '2027-01-01T20:00:00-03:00').
+- style.css: cores e visual.
+- index.html: textos e estrutura.
+
+ATENCAO - CONFIGURACAO OBRIGATORIA:
+1. Publique o conteudo de firestore.rules em Firebase Console >
+   Firestore Database > Regras > Publicar.
+2. Nao abra as regras com allow read, write: if true.
+3. Substitua os arquivos antigos no GitHub e faca Commit changes.
+4. Se existirem settings.js, script.js e auth.js antigos, podem ser
+   removidos: nao sao usados nesta versao.
+5. Teste com dois navegadores, com apelidos diferentes.
+
+LIMITACOES DE SEGURANCA:
+- Como a configuracao agora esta apenas em arquivos publicos do GitHub
+  Pages, o prazo de encerramento em app.js nao e protegido no servidor.
+  Um cliente modificado pode continuar enviando palpites.
+- Para bloquear realmente as apostas por prazo, sera preciso fixar
+  um horario tambem nas regras do Firestore ou ter um backend.
+- O PIN e somente uma trava local. O UID anonimo e associado ao
+  navegador e nao e recuperavel se os dados forem apagados.
+- Os palpites ja salvos continuam no Firestore, se mantiver o projeto.
+- O ranking recalcula com os resultados definidos em defaults.js.
+- Os indicados sao a lista fornecida pelo organizador.

@@ -1,7 +1,9 @@
 GRAMMY 2027 - SEM PAINEL ADMINISTRATIVO
 
 ARQUIVOS PARA GITHUB PAGES:
-index.html, style.css, app.js, defaults.js, firebase-config.js
+index.html, style.css, app.js, ui.js, home.js, odds.js, images.js,
+defaults.js, firebase-config.js
+(Todos sao necessarios: se faltar um arquivo .js, o site nao abre.)
 
 O QUE FOI REMOVIDO:
 - Aba Admin, login especial admin e UID privilegiado.
@@ -13,6 +15,12 @@ EDICOES DIRETAMENTE PELO CODIGO:
 - Em cada categoria, winner: "" indica resultado nao anunciado.
   Para registrar o resultado, use exatamente um dos textos de nominees.
 - app.js: DEADLINE_ISO (ex.: '2027-01-01T20:00:00-03:00').
+- odds.js: aba Previsoes (apostas acumuladas por categoria).
+- home.js: capas em destaque e mosaico da pagina inicial.
+- ui.js: fotos, capas, icones e linhas de palpite usados em todas as telas.
+- images.js: codigo da foto de cada artista e da capa de cada obra.
+  Ao mudar um indicado em defaults.js, atualize o texto dele tambem aqui;
+  sem imagem, o site mostra as iniciais do artista.
 - style.css: cores e visual.
 - index.html: textos e estrutura.
 
@@ -36,3 +44,5 @@ LIMITACOES DE SEGURANCA:
 - Os palpites ja salvos continuam no Firestore, se mantiver o projeto.
 - O ranking recalcula com os resultados definidos em defaults.js.
 - Os indicados sao a lista fornecida pelo organizador.
+- Fotos e capas sao carregadas do Deezer e pertencem aos artistas e
+  gravadoras. Icones: Lucide (licenca ISC). Fontes: Google Fonts.

@@ -1,9 +1,123 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171020"><title>Grammy 2027 Predictions</title><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head><body>
-<header class="topbar"><a href="#home" class="brand">✦ GRAMMY <b>2027</b></a><nav aria-label="Navegação"><a href="#home" data-tab="home">Início</a><a href="#predictions" data-tab="predictions">Palpites</a><a href="#ranking" data-tab="ranking">Ranking</a><a href="#account" data-tab="account">Conta</a></nav><button id="language" type="button" class="language" aria-label="Idioma atual: português">🇧🇷 PT ▾</button></header>
-<main>
-<section id="home" class="page hero"><div><p class="eyebrow">✦ GRAMMY 2027 PREDICTIONS</p><h1>APOSTAS<br><em>GRAMMY 2027.</em></h1><p id="heroSub">Aposte com seus amigos nos vencedores e nos derrotados de cada categoria.</p><button id="startBtn" class="btn primary" type="button">FAZER MEUS PALPITES ↗</button><p class="subtle" id="homeStatus">Conectando...</p></div><div class="hero-art" aria-hidden="true">✦<span>2027</span></div></section>
-<section id="account" class="page section"><p class="eyebrow">01 / IDENTIDADE</p><h2 id="accountTitle">Sua conta 🎧</h2><div class="panel"><p id="accountExplanation">Escolha um apelido e um PIN de 6 dígitos neste dispositivo.</p><form id="accountForm"><label for="nickname" id="nicknameLabel">Apelido</label><input id="nickname" maxlength="24" minlength="3" pattern="[A-Za-z0-9_-]{3,24}" required autocomplete="nickname" placeholder="Ex.: Ricardo"><label for="pin" id="pinLabel">PIN de 6 dígitos</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" required autocomplete="off" placeholder="••••••"><button type="submit" class="btn primary" id="accountBtn">CONFIRMAR E CONTINUAR</button></form><div id="signedIn" hidden><p id="profileInfo"></p><button class="btn secondary" id="logout" type="button">Sair deste dispositivo</button></div><p id="accountUid" class="subtle"></p><p id="accountStatus" role="status" class="status"></p><p class="warning" id="accountWarning">O PIN é apenas uma trava local, não uma senha online. A conta anônima não é recuperável em outro dispositivo. Não reutilize PINs importantes.</p></div></section>
-<section id="predictions" class="page section"><p class="eyebrow">02 / YOUR PREDICTIONS</p><h2 id="predictionTitle">Seus palpites 🎤</h2><div class="progress"><div id="progressBar"></div></div><p id="stepCount" class="subtle"></p><div id="voteCard"></div><div class="step-actions"><button class="btn secondary" id="previous" type="button">← Anterior</button><button class="btn primary" id="confirm" type="button">CONFIRMAR CATEGORIA →</button></div><p class="status" id="voteStatus" role="status"></p></section>
-<section id="ranking" class="page section"><p class="eyebrow">03 / LEADERBOARD</p><h2 id="rankingTitle">Ranking 🏆</h2><p class="subtle" id="rankingHint">Pontuação: acerto positivo, erro na aposta de perder negativo.</p><div id="rankingList"></div><div id="publicPicks"></div></section>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160e20">
+<title>Grammy 2027 Predictions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn-images.dzcdn.net">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700..900&family=Instrument+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<!-- Icones: Lucide (licenca ISC, https://lucide.dev) -->
+<svg class="sprite" aria-hidden="true">
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
+<symbol id="i-chart-no-axes-column" viewBox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10" /><line x1="12" x2="12" y1="20" y2="4" /><line x1="6" x2="6" y1="20" y2="14" /></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></symbol>
+<symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+<symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" /></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+<symbol id="i-mic-vocal" viewBox="0 0 24 24"><path d="m11 7.601-5.994 8.19a1 1 0 0 0 .1 1.298l.817.818a1 1 0 0 0 1.314.087L15.09 12" /><path d="M16.5 21.174C15.5 20.5 14.372 20 13 20c-2.058 0-3.928 2.356-6 2-2.072-.356-2.775-3.369-1.5-4.5" /><circle cx="16" cy="7" r="5" /></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol>
+<symbol id="i-thumbs-down" viewBox="0 0 24 24"><path d="M17 14V2" /><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z" /></symbol>
+<symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></symbol>
+<symbol id="i-user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+</svg>
 
-</main><footer>GRAMMY 2027 PREDICTIONS ✦ <span id="footerText">Um bolão independente entre amigos.</span></footer></body></html>
+<header class="topbar">
+<a href="#home" class="brand"><span class="brand-disc" aria-hidden="true"></span>GRAMMY <b>2027</b></a>
+<nav aria-label="Navegação">
+<a href="#home" data-tab="home"><svg class="icon" aria-hidden="true"><use href="#i-house"/></svg><span>Início</span></a>
+<a href="#predictions" data-tab="predictions"><svg class="icon" aria-hidden="true"><use href="#i-mic-vocal"/></svg><span>Palpites</span></a>
+<a href="#ranking" data-tab="ranking"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><span>Ranking</span></a>
+<a href="#odds" data-tab="odds"><svg class="icon" aria-hidden="true"><use href="#i-chart-no-axes-column"/></svg><span>Previsões</span></a>
+<a href="#account" data-tab="account"><svg class="icon" aria-hidden="true"><use href="#i-user-round"/></svg><span>Conta</span></a>
+</nav>
+<button id="language" type="button" class="language" aria-label="Idioma atual: português"><svg class="icon" aria-hidden="true"><use href="#i-languages"/></svg><span id="languageCode">PT</span></button>
+</header>
+
+<main>
+<section id="home" class="page">
+<div class="hero">
+<div id="heroGlow" class="hero-glow" aria-hidden="true"></div>
+<div class="hero-copy">
+<h1>APOSTAS<br><em>GRAMMY 2027</em></h1>
+<p id="heroSub" data-i18n="heroSub"></p>
+<button id="startBtn" class="btn primary" type="button"><span data-i18n="start"></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+<p class="subtle hero-status" id="homeStatus" role="status">Conectando...</p>
+</div>
+<div id="heroStage" class="stage"></div>
+</div>
+<div class="wrap home-categories">
+<h2 id="homeCategoriesTitle"></h2>
+<div id="categoryGrid" class="category-grid"></div>
+</div>
+</section>
+
+<section id="account" class="page wrap">
+<div class="account-layout">
+<div>
+<h2 data-i18n="accountTitle"></h2>
+<p class="lead" data-i18n="accountExplanation"></p>
+<form id="accountForm">
+<label for="nickname" data-i18n="nicknameLabel"></label>
+<input id="nickname" maxlength="24" minlength="3" pattern="[A-Za-z0-9_\-]{3,24}" required autocomplete="nickname" placeholder="Ex.: Ricardo">
+<label for="pin" data-i18n="pinLabel"></label>
+<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" required autocomplete="off" placeholder="••••••">
+<button type="submit" class="btn primary"><span data-i18n="accountBtn"></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+</form>
+<div id="signedIn" class="signed-in" hidden>
+<span id="profileAvatar" class="player-avatar" aria-hidden="true"></span>
+<p id="profileInfo"></p>
+<button class="btn secondary" id="logout" type="button"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="logout"></span></button>
+</div>
+<p id="accountStatus" role="status" class="status"></p>
+<p class="warning"><svg class="icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg><span data-i18n="accountWarning"></span></p>
+<p id="accountUid" class="subtle uid"></p>
+</div>
+<div id="accountArt" class="slices account-art" aria-hidden="true"></div>
+</div>
+</section>
+
+<section id="predictions" class="page wrap">
+<div class="page-head"><h2 data-i18n="predictionTitle"></h2><p id="stepCount" class="step-count"></p></div>
+<div id="progress" class="progress" aria-hidden="true"></div>
+<div id="voteCard"></div>
+<div class="step-actions">
+<button class="btn secondary" id="previous" type="button"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg><span data-i18n="previous"></span></button>
+<p class="status" id="voteStatus" role="status"></p>
+<button class="btn secondary" id="cancelEdit" type="button" hidden><span data-i18n="cancelEdit"></span></button>
+<button class="btn primary" id="confirm" type="button"><span id="confirmLabel"></span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button>
+</div>
+</section>
+
+<section id="ranking" class="page wrap">
+<div class="page-head"><h2 data-i18n="rankingTitle"></h2><p class="lead" data-i18n="rankingHint"></p></div>
+<div id="rankingList"></div>
+<dialog id="picksDialog" class="picks-dialog" aria-labelledby="picksName">
+<div class="picks-head"><span id="picksAvatar" class="player-avatar" aria-hidden="true"></span><h3 id="picksName"></h3><button type="button" id="picksClose" class="icon-btn" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+<div id="publicPicks" class="picks-body" tabindex="0"></div>
+</dialog>
+</section>
+
+<section id="odds" class="page wrap">
+<div class="page-head"><h2 data-i18n="oddsTitle"></h2><p class="lead" data-i18n="oddsHint"></p></div>
+<div class="odds-layout">
+<div id="oddsCategories" class="odds-categories"></div>
+<div id="oddsCard" class="odds-card"></div>
+</div>
+</section>
+</main>
+
+<footer><span>GRAMMY 2027 PREDICTIONS</span><span data-i18n="footerText"></span><span data-i18n="credits"></span></footer>
+</body>
+</html>

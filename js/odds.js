@@ -1,5 +1,5 @@
 // Aba Previsoes: soma as apostas de todos os participantes em cada categoria.
-import {splitNominee} from './images.js';
+import {splitNominee} from '../dados/images.js';
 import {esc,icon,photo,cover,playEnter,reducedMotion} from './ui.js';
 
 // Conta quem apostou em cada indicado. Ignora votos em indicados que sairam da lista.

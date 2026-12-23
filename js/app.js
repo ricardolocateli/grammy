@@ -2,8 +2,8 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase
 import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc,runTransaction,onSnapshot,collection,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import {firebaseConfig} from './firebase-config.js';
-import {DEFAULT_CATEGORIES} from './defaults.js';
-import {splitNominee} from './images.js';
+import {DEFAULT_CATEGORIES} from '../dados/defaults.js';
+import {splitNominee} from '../dados/images.js';
 import {esc,icon,photo,cover,slices,pickLine,avatar,playEnter} from './ui.js';
 import {cleanPerson,readPhoto} from './profile.js';
 import {createHome} from './home.js';

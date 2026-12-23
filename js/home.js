@@ -1,5 +1,5 @@
 // Pagina inicial: capas em destaque e mosaico de categorias.
-import {splitNominee,coverArt,artistPhoto} from './images.js';
+import {splitNominee,coverArt,artistPhoto} from '../dados/images.js';
 import {esc,icon,cover,photo,slices,reducedMotion} from './ui.js';
 import {tally} from './odds.js';
 

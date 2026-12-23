@@ -22,9 +22,11 @@ export function pickLine(kind,label,nominee){
   return `<div class="pick ${kind}">${cover(nominee,250)}<div><span class="pick-label">${icon(kind==='win'?'trophy':'thumbs-down')}${esc(label)}</span><strong>${esc(work||artist)}</strong>${work?`<span class="pick-artist">${esc(artist)}</span>`:''}</div></div>`;
 }
 
-export function paintAvatar(node,nickname){
-  node.textContent=[...nickname].slice(0,2).join('').toUpperCase();
-  node.style.setProperty('--hue',hue(nickname));
+// person: {nickname, name, photo}. Sem foto, mostra as iniciais.
+export function avatar({nickname,name,photo},className=''){
+  const words=(name||'').split(' ').filter(Boolean);
+  const letters=words.length>1?words.slice(0,2).map(word=>[...word][0]).join(''):[...(name||nickname)].slice(0,2).join('');
+  return `<span class="player-avatar ${className}" style="--hue:${hue(nickname)}" aria-hidden="true">${esc(letters.toUpperCase())}${photo?`<img src="${esc(photo)}" alt="">`:''}</span>`;
 }
 
 // Reinicia a animacao de entrada so quando o conteudo muda de verdade, nao a cada atualizacao ao vivo.
@@ -37,4 +39,4 @@ export function playEnter(node,key){
 }
 
 // Imagem que nao carregar some e deixa as iniciais a mostra.
-document.addEventListener('error',e=>{if(e.target.matches?.('.art img'))e.target.remove();},true);
+document.addEventListener('error',e=>{if(e.target.matches?.('.art img,.player-avatar img'))e.target.remove();},true);

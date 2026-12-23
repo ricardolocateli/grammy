@@ -18,6 +18,7 @@
 <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></symbol>
 <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
 <symbol id="i-chart-no-axes-column" viewBox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10" /><line x1="12" x2="12" y1="20" y2="4" /><line x1="6" x2="6" y1="20" y2="14" /></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3" /></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
 <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></symbol>
 <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
@@ -75,10 +76,28 @@
 <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" required autocomplete="off" placeholder="••••••">
 <button type="submit" class="btn primary"><span data-i18n="accountBtn"></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
 </form>
-<div id="signedIn" class="signed-in" hidden>
-<span id="profileAvatar" class="player-avatar" aria-hidden="true"></span>
-<p id="profileInfo"></p>
+<div id="signedIn" hidden>
+<form id="profileForm" class="profile-form">
+<div class="profile-photo">
+<div id="profileAvatar"></div>
+<div>
+<p id="profileInfo" class="profile-info"></p>
+<div class="photo-actions">
+<label class="btn secondary file-btn"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><span data-i18n="photoChoose"></span><input id="photoFile" type="file" accept="image/*"></label>
+<button id="photoRemove" class="btn secondary" type="button" data-i18n="photoRemove" hidden></button>
+</div>
+</div>
+</div>
+<label for="personName" data-i18n="nameLabel"></label>
+<input id="personName" maxlength="40" autocomplete="name">
+<label for="personBio" data-i18n="bioLabel"></label>
+<input id="personBio" maxlength="100" autocomplete="off">
+<p class="subtle" data-i18n="profilePublic"></p>
+<div class="profile-buttons">
+<button id="profileSave" class="btn primary" type="submit"><span data-i18n="profileSave"></span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button>
 <button class="btn secondary" id="logout" type="button"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="logout"></span></button>
+</div>
+</form>
 </div>
 <p id="accountStatus" role="status" class="status"></p>
 <p class="warning"><svg class="icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg><span data-i18n="accountWarning"></span></p>
@@ -104,7 +123,7 @@
 <div class="page-head"><h2 data-i18n="rankingTitle"></h2><p class="lead" data-i18n="rankingHint"></p></div>
 <div id="rankingList"></div>
 <dialog id="picksDialog" class="picks-dialog" aria-labelledby="picksName">
-<div class="picks-head"><span id="picksAvatar" class="player-avatar" aria-hidden="true"></span><h3 id="picksName"></h3><button type="button" id="picksClose" class="icon-btn" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+<div class="picks-head"><div id="picksAvatar"></div><div class="picks-who"><h3 id="picksName"></h3><p id="picksBio"></p></div><button type="button" id="picksClose" class="icon-btn" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
 <div id="publicPicks" class="picks-body" tabindex="0"></div>
 </dialog>
 </section>

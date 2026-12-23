@@ -1,7 +1,7 @@
 GRAMMY 2027 - SEM PAINEL ADMINISTRATIVO
 
 ARQUIVOS PARA GITHUB PAGES:
-index.html, style.css, app.js, ui.js, home.js, odds.js, images.js,
+index.html, style.css, app.js, ui.js, home.js, odds.js, images.js, profile.js,
 defaults.js, firebase-config.js
 (Todos sao necessarios: se faltar um arquivo .js, o site nao abre.)
 
@@ -18,6 +18,7 @@ EDICOES DIRETAMENTE PELO CODIGO:
 - odds.js: aba Previsoes (apostas acumuladas por categoria).
 - home.js: capas em destaque e mosaico da pagina inicial.
 - ui.js: fotos, capas, icones e linhas de palpite usados em todas as telas.
+- profile.js: foto, nome e frase dos participantes.
 - images.js: codigo da foto de cada artista e da capa de cada obra.
   Ao mudar um indicado em defaults.js, atualize o texto dele tambem aqui;
   sem imagem, o site mostra as iniciais do artista.
@@ -27,6 +28,8 @@ EDICOES DIRETAMENTE PELO CODIGO:
 ATENCAO - CONFIGURACAO OBRIGATORIA:
 1. Publique o conteudo de firestore.rules em Firebase Console >
    Firestore Database > Regras > Publicar.
+   Sem as regras atuais, o site abre, mas ninguem consegue salvar
+   foto, nome e frase no perfil.
 2. Nao abra as regras com allow read, write: if true.
 3. Substitua os arquivos antigos no GitHub e faca Commit changes.
 4. Se existirem settings.js, script.js e auth.js antigos, podem ser
@@ -42,6 +45,8 @@ LIMITACOES DE SEGURANCA:
 - O PIN e somente uma trava local. O UID anonimo e associado ao
   navegador e nao e recuperavel se os dados forem apagados.
 - Os palpites ja salvos continuam no Firestore, se mantiver o projeto.
+- A foto do perfil e reduzida para 240x240 e salva no proprio Firestore
+  (colecao people). Foto, nome e frase sao visiveis a todos no site.
 - O ranking recalcula com os resultados definidos em defaults.js.
 - Os indicados sao a lista fornecida pelo organizador.
 - Fotos e capas sao carregadas do Deezer e pertencem aos artistas e

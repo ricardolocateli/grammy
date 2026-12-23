@@ -20,6 +20,24 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/nicknames/$(request.resource.data.slug)).data.uid == userId;
       allow update, delete: if false;
     }
+    // Perfil publico: foto (JPEG pequeno em base64), nome e frase.
+    match /people/{userId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == userId
+        && exists(/databases/$(database)/documents/profiles/$(userId))
+        && request.resource.data.keys().hasOnly(['uid','name','bio','photo','updatedAt'])
+        && request.resource.data.uid == userId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 100
+        && request.resource.data.photo is string
+        && request.resource.data.photo.size() <= 40000
+        && (request.resource.data.photo == ''
+          || request.resource.data.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$'))
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
     match /picks/{userId} {
       allow read: if signedIn();
       allow create, update: if signedIn() && request.auth.uid == userId

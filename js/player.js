@@ -1,11 +1,11 @@
-// Previas de 30 segundos na tela de votar e na pagina inicial. So toca quando a pessoa clica, uma de cada vez.
+// Previas de 30 segundos na tela de votar e na pagina inicial. Toca uma de cada vez.
 import {PREVIEWS} from '../dados/previews.js';
 import {esc,icon} from './ui.js';
 
-const VOLUME=.7,FADE_MS=500,CARD='.nominee,.stage';
+const VOLUME=.7,FADE_SECONDS=.6,CARD='.nominee,.stage';
 const audio=new Audio();
 audio.preload='none';
-let current=null,request=0;
+let current=null,request=0,limit=0,finished;
 
 const previewOf=nominee=>Object.hasOwn(PREVIEWS,nominee)?PREVIEWS[nominee]:null;
 
@@ -32,48 +32,59 @@ export function stopPreview(area){
   current=null;
 }
 
-function fadeIn(button){
-  const start=performance.now();
-  const step=now=>{
-    if(current!==button)return;
-    const progress=Math.min(1,Math.max(0,(now-start)/FADE_MS));
-    audio.volume=VOLUME*progress;
-    if(progress<1)requestAnimationFrame(step);
-  };
-  audio.volume=0;
-  requestAnimationFrame(step);
+// Entra e sai suave: o volume acompanha o tempo da musica.
+function followVolume(id){
+  if(request!==id)return;
+  const edge=Math.min(audio.currentTime,(limit||audio.duration||Infinity)-audio.currentTime);
+  audio.volume=VOLUME*Math.min(1,Math.max(0,edge/FADE_SECONDS));
+  requestAnimationFrame(()=>followVolume(id));
 }
 
-async function toggle(button,onError){
-  const same=current===button;
+// seconds: toca so esse trecho. onEnd: chamado quando a musica termina sozinha.
+// onBlocked: o navegador so libera o som depois do primeiro toque na pagina.
+export async function playPreview(button,{seconds=0,onEnd,onError,onBlocked}={}){
   stopPreview();
-  if(same)return;
   const id=request;
   current=button;
+  limit=seconds;
+  finished=onEnd;
   button.setAttribute('aria-pressed','true');
   button.closest(CARD)?.classList.add('playing');
   audio.src=previewOf(button.dataset.nominee).url;
+  audio.volume=0;
   try{
     await audio.play();
-    if(request===id)fadeIn(button);
+    if(request===id)followVolume(id);
   }catch(error){
     // Trocar de musica antes de a anterior comecar tambem cai aqui: nesse caso nao ha erro a mostrar.
     if(request!==id)return;
-    console.error(error);
     stopPreview();
-    onError();
+    if(error.name==='NotAllowedError'&&onBlocked)return onBlocked();
+    console.error(error);
+    onError?.();
   }
+}
+
+function finish(){
+  const done=finished;
+  stopPreview();
+  done?.();
 }
 
 export function setupPlayer(container,onError){
   container.addEventListener('click',e=>{
     const button=e.target.closest('.play');
-    if(button)toggle(button,onError);
+    if(!button)return;
+    if(current===button)stopPreview();
+    else playPreview(button,{onError});
   });
 }
 
 audio.addEventListener('timeupdate',()=>{
-  if(current&&audio.duration)current.style.setProperty('--progress',audio.currentTime/audio.duration);
+  const end=limit||audio.duration;
+  if(!current||!end)return;
+  current.style.setProperty('--progress',Math.min(1,audio.currentTime/end));
+  if(limit&&audio.currentTime>=limit)finish();
 });
-audio.addEventListener('ended',()=>stopPreview());
+audio.addEventListener('ended',finish);
 window.addEventListener('pagehide',()=>stopPreview());

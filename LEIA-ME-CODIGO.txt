@@ -6,7 +6,7 @@ css/style.css         cores e visual
 js/                   codigo
   app.js              conta, votacao, ranking e textos PT/EN
   ui.js               fotos, capas, icones e avatares usados em todas as telas
-  home.js             pagina inicial
+  home.js             pagina inicial (TRACK_SECONDS: tempo de cada musica)
   odds.js             aba Previsoes
   profile.js          foto, nome e frase dos participantes
   player.js           toca as previas de 30 segundos (inicio e votacao)

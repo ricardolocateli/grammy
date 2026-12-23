@@ -9,7 +9,7 @@ js/                   codigo
   home.js             pagina inicial
   odds.js             aba Previsoes
   profile.js          foto, nome e frase dos participantes
-  player.js           toca as previas de 30 segundos
+  player.js           toca as previas de 30 segundos (inicio e votacao)
   firebase-config.js  conexao com o Firebase
 dados/                conteudo que muda sem mexer no codigo
   defaults.js         categorias, indicados, pontos e vencedores

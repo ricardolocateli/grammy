@@ -1,11 +1,11 @@
-// Previas de 30 segundos na tela de votar. So toca quando a pessoa clica, uma de cada vez.
+// Previas de 30 segundos na tela de votar e na pagina inicial. So toca quando a pessoa clica, uma de cada vez.
 import {PREVIEWS} from '../dados/previews.js';
 import {esc,icon} from './ui.js';
 
-const VOLUME=.7,FADE_MS=500;
+const VOLUME=.7,FADE_MS=500,CARD='.nominee,.stage';
 const audio=new Audio();
 audio.preload='none';
-let current=null,request=0,onError=()=>{};
+let current=null,request=0;
 
 const previewOf=nominee=>Object.hasOwn(PREVIEWS,nominee)?PREVIEWS[nominee]:null;
 
@@ -14,19 +14,21 @@ export function playButton(nominee,label){
   return preview?`<button type="button" class="play" data-nominee="${esc(nominee)}" aria-pressed="false" aria-label="${esc(`${label}: ${preview.track}`)}">${icon('play')}${icon('pause')}</button>`:'';
 }
 
-// Nome da faixa, mostrado no cartao enquanto ela toca.
+// Nome da faixa, com as barrinhas que se mexem enquanto ela toca.
 export const trackLine=nominee=>{
   const preview=previewOf(nominee);
   return preview?`<span class="now-playing"><i></i><i></i><i></i>${esc(preview.track)}</span>`:'';
 };
 
-export function stopPreview(){
+// Com uma area, so para a musica que estiver tocando dentro dela.
+export function stopPreview(area){
+  if(area&&!area.contains(current))return;
   request++;
   audio.pause();
   if(!current)return;
   current.setAttribute('aria-pressed','false');
   current.style.removeProperty('--progress');
-  current.closest('.nominee')?.classList.remove('playing');
+  current.closest(CARD)?.classList.remove('playing');
   current=null;
 }
 
@@ -42,14 +44,14 @@ function fadeIn(button){
   requestAnimationFrame(step);
 }
 
-async function toggle(button){
+async function toggle(button,onError){
   const same=current===button;
   stopPreview();
   if(same)return;
   const id=request;
   current=button;
   button.setAttribute('aria-pressed','true');
-  button.closest('.nominee')?.classList.add('playing');
+  button.closest(CARD)?.classList.add('playing');
   audio.src=previewOf(button.dataset.nominee).url;
   try{
     await audio.play();
@@ -63,15 +65,15 @@ async function toggle(button){
   }
 }
 
-export function setupPlayer(container,errorHandler){
-  onError=errorHandler;
+export function setupPlayer(container,onError){
   container.addEventListener('click',e=>{
     const button=e.target.closest('.play');
-    if(button)toggle(button);
+    if(button)toggle(button,onError);
   });
-  audio.addEventListener('timeupdate',()=>{
-    if(current&&audio.duration)current.style.setProperty('--progress',audio.currentTime/audio.duration);
-  });
-  audio.addEventListener('ended',stopPreview);
-  window.addEventListener('pagehide',stopPreview);
 }
+
+audio.addEventListener('timeupdate',()=>{
+  if(current&&audio.duration)current.style.setProperty('--progress',audio.currentTime/audio.duration);
+});
+audio.addEventListener('ended',()=>stopPreview());
+window.addEventListener('pagehide',()=>stopPreview());

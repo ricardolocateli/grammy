@@ -173,7 +173,7 @@ function renderProgress(current){
 }
 
 function renderVote(){
-  stopPreview();
+  stopPreview($('voteCard'));
   const card=$('voteCard'),previous=$('previous'),confirm=$('confirm');
   $('cancelEdit').hidden=true;
   if(!canPlay()||!categories.length){

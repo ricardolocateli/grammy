@@ -95,5 +95,7 @@ export const PREVIEWS = {
   "I Feel So Free — Madonna": {track: "I Feel So Free", url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/31/8d/10/318d1098-e403-a15a-761b-7cb70f5e2e06/mzaf_9984440707239979.plus.aac.p.m4a"},
   "Melatonin — Tinashe": {track: "Melatonin", url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f2/93/6a/f2936a39-3f56-1b6d-e794-5c97dccf987c/mzaf_9328482400229579607.plus.aac.p.m4a"},
   "Crank — Slayyyter": {track: "CRANK", url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2d/cf/86/2dcf8666-0c1e-ced3-ca91-4bc98415963a/mzaf_17293279195936789697.plus.aac.p.m4a"},
-  "Music — Underscores": {track: "Music", url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e7/2e/dd/e72edde1-bc7a-68f0-87b8-f72efdcc3ea1/mzaf_13230533576857617501.plus.aac.p.m4a"}
+  "Music — Underscores": {track: "Music", url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e7/2e/dd/e72edde1-bc7a-68f0-87b8-f72efdcc3ea1/mzaf_13230533576857617501.plus.aac.p.m4a"},
+  // "Storm" nao esta no iTunes: toca outra musica do GENER8ION.
+  "Storm — Gemer8ion, Yung Lean": {track: "Neo Surf", url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/05/85/34/0585342b-c1e5-4dd1-3170-5ce3377b61e8/mzaf_18101225464603279203.plus.aac.p.m4a"}
 };

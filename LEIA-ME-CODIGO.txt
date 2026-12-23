@@ -42,9 +42,7 @@ ATENCAO - CONFIGURACAO OBRIGATORIA:
    foto, nome e frase no perfil.
 2. Nao abra as regras com allow read, write: if true.
 3. Substitua os arquivos antigos no GitHub e faca Commit changes.
-4. Se existirem settings.js, script.js e auth.js antigos, podem ser
-   removidos: nao sao usados nesta versao.
-5. Teste com dois navegadores, com apelidos diferentes.
+4. Teste com dois navegadores, com apelidos diferentes.
 
 LIMITACOES DE SEGURANCA:
 - Como a configuracao agora esta apenas em arquivos publicos do GitHub

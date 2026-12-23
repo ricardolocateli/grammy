@@ -1,45 +1,48 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getAuth,signInAnonymously,onAuthStateChanged,EmailAuthProvider,linkWithCredential,signInWithEmailAndPassword,sendPasswordResetEmail,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc,runTransaction,onSnapshot,collection,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import {firebaseConfig} from './firebase-config.js';
 import {DEFAULT_CATEGORIES} from '../dados/defaults.js';
 import {splitNominee} from '../dados/images.js';
 import {esc,icon,photo,cover,slices,pickLine,avatar,playEnter} from './ui.js';
 import {cleanPerson,readPhoto} from './profile.js';
+import {playButton,trackLine,setupPlayer,stopPreview} from './player.js';
 import {createHome} from './home.js';
 import {createOdds} from './odds.js';
 
 const $=id=>document.getElementById(id);
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-let uid=null,profile=null,unlocked=false,authReady=false,lang=localStorage.getItem('grammy-lang')==='en'?'en':'pt';
+// hasLogin: entrou com e-mail e senha. Sem isso, o visitante anonimo so pode olhar.
+let uid=null,profile=null,hasLogin=false,authReady=false,authMode='signup',authBusy=false,voteAfterLogin=false,stopListening=()=>{},lang=localStorage.getItem('grammy-lang')==='en'?'en':'pt';
 let people=new Map(),draftPhoto='',profileDirty=false,peopleReady=false;
 let index=0,players=[],picks={},saving=false,editingId=null;
 const categories=DEFAULT_CATEGORIES;
 // Prazo opcional apenas na interface. Para bloqueio seguro, configure tambem as regras do Firestore.
 const DEADLINE_ISO='';
+const PASSWORD_MIN=8;
 const deadline=DEADLINE_ISO?new Date(DEADLINE_ISO).getTime():null;
 
 const dict={
 pt:{home:'Início',predictions:'Palpites',ranking:'Ranking',odds:'Previsões',account:'Conta',
 heroSub:'Aposte com seus amigos nos vencedores e nos derrotados de cada categoria.',start:'Fazer meus palpites',categoriesTitle:'categorias em disputa',favorite:'Favorito',ofBets:'das apostas',
-accountTitle:'Sua conta',accountExplanation:'Crie seu apelido e PIN local de 6 dígitos, ou confirme seu PIN neste dispositivo.',nicknameLabel:'Apelido',pinLabel:'PIN de 6 dígitos',accountBtn:'Confirmar e continuar',logout:'Bloquear acesso local',accountWarning:'O PIN é apenas uma trava local, não uma senha online. A identidade anônima pertence a este navegador e não é recuperável em outro dispositivo.',photoChoose:'Escolher foto',photoRemove:'Remover foto',photoBad:'Não foi possível abrir essa imagem. Tente uma foto em JPG ou PNG.',nameLabel:'Nome',bioLabel:'Frase',profilePublic:'Foto, nome e frase aparecem para todos os participantes.',profileSave:'Salvar perfil',profileSaved:'Perfil salvo!',accountCreated:'Conta confirmada.',profile:'Conectado como',uid:'UID deste navegador',locked:'Acesso local bloqueado. Confirme seu PIN.',already:'Este apelido já está em uso.',pinBad:'PIN incorreto neste dispositivo.',
-predictionTitle:'Seus palpites',previous:'Anterior',confirm:'Confirmar categoria',finish:'Confirmar e finalizar',win:'Vai ganhar',lose:'Vai perder',winShort:'Ganha',loseShort:'Perde',choose:'Escolha quem ganha e quem perde.',selectBoth:'Escolha um vencedor e um perdedor diferentes.',saving:'Salvando...',saved:'Categoria confirmada e salva online!',complete:'Todos os palpites confirmados!',login:'Confirme sua conta antes de votar.',goAccount:'Ir para a conta',closed:'Prazo encerrado. Palpites bloqueados.',notReady:'As categorias ainda não foram cadastradas no código.',progress:'Categoria',of:'de',done:'categorias confirmadas',edit:'Editar',saveEdit:'Salvar alteração',cancelEdit:'Cancelar edição',editHelp:'Selecione Editar para mudar uma categoria sem refazer as outras.',
+accountTitle:'Sua conta',signup:'Criar conta',signin:'Entrar',leadSignup:'Crie sua conta para votar e entrar de qualquer aparelho.',leadSignin:'Entre com o e-mail e a senha da sua conta.',leadLink:'Adicione e-mail e senha à sua conta. Seus palpites continuam salvos.',leadNickname:'Falta só escolher o apelido que aparece no ranking.',nicknameLabel:'Apelido',nicknameHint:'De 3 a 24 letras sem acento, números, _ ou -. Não dá para mudar depois.',emailLabel:'E-mail',passwordLabel:'Senha',passwordHint:'Use pelo menos 8 caracteres.',showPassword:'Mostrar senha',signupBtn:'Criar conta',signinBtn:'Entrar',nicknameBtn:'Salvar apelido',forgot:'Esqueci minha senha',logout:'Sair da conta',accountNote:'Seu e-mail serve só para entrar e não aparece para os participantes.',photoChoose:'Escolher foto',photoRemove:'Remover foto',photoBad:'Não foi possível abrir essa imagem. Tente uma foto em JPG ou PNG.',nameLabel:'Nome',bioLabel:'Frase',profilePublic:'Foto, nome e frase aparecem para todos os participantes.',profileSave:'Salvar perfil',profileSaved:'Perfil salvo!',accountCreated:'Conta criada!',profile:'Conectado como',signedOut:'Você saiu da conta.',working:'Só um instante...',nicknameBad:'Apelido inválido. Use de 3 a 24 letras sem acento, números, _ ou -.',already:'Este apelido já está em uso.',emailNeeded:'Digite seu e-mail para receber o link.',resetSent:'Se este e-mail tiver uma conta, o link para criar uma nova senha chega em instantes. Confira também o spam.',emailInUse:'Este e-mail já tem uma conta. Use a opção Entrar.',emailBad:'E-mail inválido.',passwordShort:'A senha precisa ter pelo menos 8 caracteres.',passwordWeak:'Senha fraca. Use mais caracteres, misturando letras e números.',loginBad:'E-mail ou senha incorretos.',tooMany:'Muitas tentativas. Espere alguns minutos e tente de novo.',emailOff:'O login por e-mail ainda não foi ativado no Firebase.',noNetwork:'Sem conexão. Verifique a internet e tente de novo.',
+predictionTitle:'Seus palpites',previous:'Anterior',confirm:'Confirmar categoria',finish:'Confirmar e finalizar',win:'Vai ganhar',lose:'Vai perder',winShort:'Ganha',loseShort:'Perde',choose:'Escolha quem ganha e quem perde.',selectBoth:'Escolha um vencedor e um perdedor diferentes.',saving:'Salvando...',saved:'Categoria confirmada e salva online!',complete:'Todos os palpites confirmados!',login:'Entre na sua conta para votar.',closed:'Prazo encerrado. Palpites bloqueados.',notReady:'As categorias ainda não foram cadastradas no código.',progress:'Categoria',of:'de',done:'categorias confirmadas',edit:'Editar',saveEdit:'Salvar alteração',cancelEdit:'Cancelar edição',editHelp:'Selecione Editar para mudar uma categoria sem refazer as outras.',
 rankingTitle:'Ranking',rankingHint:'Acertou quem ganha: +pontos. Se quem marcou para perder vencer: −pontos.',noPlayers:'Nenhum participante ainda.',view:'Ver palpites',hit:'acerto',correct:'acertos',points:'pontos',close:'Fechar',
 oddsTitle:'Previsões',oddsHint:'Apostas acumuladas de todos os participantes em quem vai ganhar. Toque em + para ver quem apostou.',oddsBet:'aposta',oddsBets:'apostas',oddsEmpty:'Ninguém apostou nesta categoria ainda.',oddsWin:'Apostam que ganha',oddsLose:'Apostam que perde',oddsNobody:'ninguém',oddsYours:'Seu palpite',
-language:'Idioma atual: português',loading:'Conectando ao Firebase...',online:'Conectado',offline:'Erro de conexão ou permissão. Confira as regras do Firestore.',footerText:'Um bolão independente entre amigos.',credits:'Fotos e capas: Deezer'},
+language:'Idioma atual: português',loading:'Conectando ao Firebase...',online:'Conectado',offline:'Erro de conexão ou permissão. Confira as regras do Firestore.',footerText:'Um bolão independente entre amigos.',listen:'Ouvir prévia',previewBad:'Não foi possível tocar esta prévia.',credits:'Fotos e capas: Deezer. Prévias: cortesia do iTunes.'},
 en:{home:'Home',predictions:'Predictions',ranking:'Leaderboard',odds:'Odds',account:'Account',
 heroSub:'Pick who will win and who will lose with your friends.',start:'Make my picks',categoriesTitle:'categories in play',favorite:'Favorite',ofBets:'of bets',
-accountTitle:'Your account',accountExplanation:'Create a nickname and local 6-digit PIN, or confirm your PIN on this device.',nicknameLabel:'Nickname',pinLabel:'6-digit PIN',accountBtn:'Confirm and continue',logout:'Lock local access',accountWarning:'The PIN is only a local lock, not an online password. Anonymous identity belongs to this browser and cannot be recovered on another device.',photoChoose:'Choose photo',photoRemove:'Remove photo',photoBad:'This image could not be opened. Try a JPG or PNG photo.',nameLabel:'Name',bioLabel:'Tagline',profilePublic:'Your photo, name and tagline are visible to every participant.',profileSave:'Save profile',profileSaved:'Profile saved!',accountCreated:'Account confirmed.',profile:'Signed in as',uid:'UID of this browser',locked:'Local access locked. Confirm your PIN.',already:'This nickname is already taken.',pinBad:'Incorrect PIN on this device.',
-predictionTitle:'Your predictions',previous:'Previous',confirm:'Confirm category',finish:'Confirm and finish',win:'Will win',lose:'Will lose',winShort:'Wins',loseShort:'Loses',choose:'Choose who wins and who loses.',selectBoth:'Pick different nominees for winner and loser.',saving:'Saving...',saved:'Category confirmed and saved online!',complete:'All predictions confirmed!',login:'Confirm your account before voting.',goAccount:'Go to account',closed:'Deadline reached. Predictions locked.',notReady:'Categories have not been configured in the code.',progress:'Category',of:'of',done:'categories confirmed',edit:'Edit',saveEdit:'Save changes',cancelEdit:'Cancel edit',editHelp:'Select Edit to change one category without repeating the others.',
+accountTitle:'Your account',signup:'Create account',signin:'Sign in',leadSignup:'Create your account to vote and sign in from any device.',leadSignin:'Sign in with your account email and password.',leadLink:'Add an email and password to your account. Your picks stay saved.',leadNickname:'Just pick the nickname shown on the leaderboard.',nicknameLabel:'Nickname',nicknameHint:'3 to 24 unaccented letters, numbers, _ or -. It cannot be changed later.',emailLabel:'Email',passwordLabel:'Password',passwordHint:'Use at least 8 characters.',showPassword:'Show password',signupBtn:'Create account',signinBtn:'Sign in',nicknameBtn:'Save nickname',forgot:'Forgot my password',logout:'Sign out',accountNote:'Your email is only used to sign in and is not shown to participants.',photoChoose:'Choose photo',photoRemove:'Remove photo',photoBad:'This image could not be opened. Try a JPG or PNG photo.',nameLabel:'Name',bioLabel:'Tagline',profilePublic:'Your photo, name and tagline are visible to every participant.',profileSave:'Save profile',profileSaved:'Profile saved!',accountCreated:'Account created!',profile:'Signed in as',signedOut:'You signed out.',working:'One moment...',nicknameBad:'Invalid nickname. Use 3 to 24 unaccented letters, numbers, _ or -.',already:'This nickname is already taken.',emailNeeded:'Enter your email to receive the link.',resetSent:'If this email has an account, a link to set a new password will arrive shortly. Check your spam too.',emailInUse:'This email already has an account. Use Sign in.',emailBad:'Invalid email.',passwordShort:'The password needs at least 8 characters.',passwordWeak:'Weak password. Use more characters, mixing letters and numbers.',loginBad:'Incorrect email or password.',tooMany:'Too many attempts. Wait a few minutes and try again.',emailOff:'Email sign-in has not been enabled in Firebase yet.',noNetwork:'No connection. Check your internet and try again.',
+predictionTitle:'Your predictions',previous:'Previous',confirm:'Confirm category',finish:'Confirm and finish',win:'Will win',lose:'Will lose',winShort:'Wins',loseShort:'Loses',choose:'Choose who wins and who loses.',selectBoth:'Pick different nominees for winner and loser.',saving:'Saving...',saved:'Category confirmed and saved online!',complete:'All predictions confirmed!',login:'Sign in to vote.',closed:'Deadline reached. Predictions locked.',notReady:'Categories have not been configured in the code.',progress:'Category',of:'of',done:'categories confirmed',edit:'Edit',saveEdit:'Save changes',cancelEdit:'Cancel edit',editHelp:'Select Edit to change one category without repeating the others.',
 rankingTitle:'Leaderboard',rankingHint:'Correct winner: +points. If your predicted loser wins: −points.',noPlayers:'No participants yet.',view:'View picks',hit:'correct',correct:'correct',points:'points',close:'Close',
 oddsTitle:'Odds',oddsHint:'Every participant\'s bets on who will win, added up. Tap + to see who bet.',oddsBet:'bet',oddsBets:'bets',oddsEmpty:'Nobody has bet on this category yet.',oddsWin:'Betting it wins',oddsLose:'Betting it loses',oddsNobody:'nobody',oddsYours:'Your pick',
-language:'Current language: English',loading:'Connecting to Firebase...',online:'Connected',offline:'Connection or permission error. Check Firestore rules.',footerText:'An independent prediction game among friends.',credits:'Photos and covers: Deezer'}
+language:'Current language: English',loading:'Connecting to Firebase...',online:'Connected',offline:'Connection or permission error. Check Firestore rules.',footerText:'An independent prediction game among friends.',listen:'Play preview',previewBad:'This preview could not be played.',credits:'Photos and covers: Deezer. Previews: courtesy of iTunes.'}
 };
 const t=k=>dict[lang][k]||k;
 const name=c=>c[lang]||c.pt;
 const percent=share=>share.toLocaleString(lang==='pt'?'pt-BR':'en-US',{style:'percent',maximumFractionDigits:1});
 const canVote=()=>!deadline||Date.now()<deadline;
-const localPinKey=()=>`grammy-pin-${uid}`;
+const canPlay=()=>hasLogin&&!!profile;
 const isPicked=c=>!!(picks[c.id]?.win&&picks[c.id]?.lose);
 const complete=()=>categories.length>0&&categories.every(isPicked);
 // Votos dos outros nao podem redesenhar a tela de palpites: isso apagaria a selecao ainda nao confirmada.
@@ -53,16 +56,12 @@ const displayName=person=>person.name||person.nickname;
 function setStatus(id,text,error=false){$(id).textContent=text;$(id).classList.toggle('error',error);}
 
 const home=createHome({stage:$('heroStage'),glow:$('heroGlow'),grid:$('categoryGrid'),title:$('homeCategoriesTitle'),t,name,percent,categories,openCategory:id=>{navigate('odds');odds.select(id);}});
-const odds=createOdds({menu:$('oddsCategories'),card:$('oddsCard'),t,name,percent,categories,ownPick:id=>unlocked?picks[id]?.win:undefined});
-
-async function hashPin(pin){
-  const bytes=new TextEncoder().encode(`${uid}:${pin}`),digest=await crypto.subtle.digest('SHA-256',bytes);
-  return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
-}
+const odds=createOdds({menu:$('oddsCategories'),card:$('oddsCard'),t,name,percent,categories,ownPick:id=>canPlay()?picks[id]?.win:undefined});
 
 function navigate(tab){
+  stopPreview();
   $('picksDialog').close();
-  if(tab==='predictions'&&!unlocked)tab='account';
+  if(tab==='predictions'&&!canPlay())tab='account';
   if(!['home','predictions','ranking','odds','account'].includes(tab))tab='home';
   document.querySelectorAll('.page').forEach(e=>e.classList.toggle('active',e.id===tab));
   document.querySelectorAll('[data-tab]').forEach(e=>{
@@ -91,14 +90,27 @@ function applyLanguage(){
 }
 
 function renderAccount(){
-  const active=!!profile&&unlocked;
+  const active=canPlay(),onlyNickname=hasLogin&&!profile,signup=onlyNickname||authMode==='signup';
   $('accountForm').hidden=active;
+  $('authTabs').hidden=active||onlyNickname;
   $('signedIn').hidden=!active;
+  $('accountLead').hidden=active;
+  $('accountLead').textContent=t(onlyNickname?'leadNickname':!signup?'leadSignin':profile?'leadLink':'leadSignup');
+  document.querySelectorAll('#authTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===authMode)));
+  $('nicknameField').hidden=!signup;
+  $('nickname').required=signup;
+  $('nickname').readOnly=!!profile;
+  if(profile)$('nickname').value=profile.nickname;
+  $('loginFields').hidden=onlyNickname;
+  $('email').required=$('password').required=!onlyNickname;
+  $('password').autocomplete=signup?'new-password':'current-password';
+  $('password').minLength=signup?PASSWORD_MIN:0;
+  $('passwordHint').hidden=!signup;
+  $('showPassword').setAttribute('aria-label',t('showPassword'));
+  $('forgot').hidden=signup;
+  $('accountSubmitLabel').textContent=t(onlyNickname?'nicknameBtn':signup?'signupBtn':'signinBtn');
   $('profileInfo').innerHTML=active?`${esc(t('profile'))}<strong>@${esc(profile.nickname)}</strong>`:'';
   if(active)renderProfile();
-  if(profile)$('nickname').value=profile.nickname;
-  $('nickname').readOnly=!!profile;
-  $('accountUid').textContent=uid?`${t('uid')}: ${uid}`:'';
 }
 
 // Nao sobrescreve o que a pessoa esta digitando quando chega uma atualizacao.
@@ -130,7 +142,7 @@ async function choosePhoto(e){
 
 async function saveProfile(e){
   e.preventDefault();
-  if(!unlocked||!uid||!profile)return;
+  if(!canPlay())return;
   // Sem ter lido o perfil atual, salvar poderia apagar campos ja preenchidos.
   if(!peopleReady){setStatus('accountStatus',t('offline'),true);return;}
   const person=cleanPerson({name:$('personName').value,bio:$('personBio').value,photo:draftPhoto});
@@ -153,7 +165,7 @@ async function saveProfile(e){
 function nomineeCard(nominee,i,p){
   const {artist,work}=splitNominee(nominee),off=canVote()?'':'disabled';
   const choice=(type,symbol)=>`<label class="choice ${type}"><input type="radio" name="step-${type}" value="${i}" ${p[type]===nominee?'checked':''} ${off}>${icon(symbol)}<span>${t(`${type}Short`)}</span><span class="sr-only">: ${esc(nominee)}</span></label>`;
-  return `<article class="nominee" style="--i:${i}"><div class="nominee-art">${photo(nominee,500)}${work?cover(nominee,250,'nominee-cover'):''}<div class="nominee-text"><strong>${esc(artist)}</strong>${work?`<span>${esc(work)}</span>`:''}</div></div><div class="choices">${choice('win','trophy')}${choice('lose','thumbs-down')}</div></article>`;
+  return `<article class="nominee" style="--i:${i}"><div class="nominee-art">${photo(nominee,500)}${work?cover(nominee,250,'nominee-cover'):''}${playButton(nominee,t('listen'))}<div class="nominee-text"><strong>${esc(artist)}</strong>${work?`<span>${esc(work)}</span>`:''}${trackLine(nominee)}</div></div><div class="choices">${choice('win','trophy')}${choice('lose','thumbs-down')}</div></article>`;
 }
 
 function renderProgress(current){
@@ -161,9 +173,10 @@ function renderProgress(current){
 }
 
 function renderVote(){
+  stopPreview();
   const card=$('voteCard'),previous=$('previous'),confirm=$('confirm');
   $('cancelEdit').hidden=true;
-  if(!unlocked||!profile||!categories.length){
+  if(!canPlay()||!categories.length){
     card.innerHTML=`<p class="empty-state">${t(categories.length?'login':'notReady')}</p>`;
     $('stepCount').textContent='';
     renderProgress(-1);
@@ -200,7 +213,7 @@ function renderSummary(){
 
 async function saveStep(){
   if(saving)return;
-  if(!unlocked||!uid||!profile){navigate('account');return;}
+  if(!canPlay()){navigate('account');return;}
   if(!canVote()){setStatus('voteStatus',t('closed'),true);return;}
   const c=editingId!==null?categories.find(x=>x.id===editingId):categories[index];
   if(!c)return;
@@ -263,53 +276,131 @@ function renderPeople(){
   renderRanking();
   odds.refresh(players.map(p=>({...p,nickname:displayName(personOf(p.uid,p.nickname))})));
   home.refresh(players);
-  if(profile&&unlocked)renderProfile();
+  if(canPlay())renderProfile();
 }
 
-async function registerAccount(e){
+const AUTH_ERRORS={
+  'taken':'already',
+  'auth/email-already-in-use':'emailInUse','auth/credential-already-in-use':'emailInUse',
+  'auth/invalid-email':'emailBad','auth/missing-email':'emailBad',
+  'auth/weak-password':'passwordWeak','auth/password-does-not-meet-requirements':'passwordWeak',
+  'auth/invalid-credential':'loginBad','auth/wrong-password':'loginBad','auth/user-not-found':'loginBad','auth/user-disabled':'loginBad',
+  'auth/too-many-requests':'tooMany',
+  'auth/operation-not-allowed':'emailOff','auth/admin-restricted-operation':'emailOff',
+  'auth/network-request-failed':'noNetwork'
+};
+const authError=err=>t(AUTH_ERRORS[err.code||err.message]||'offline');
+
+// O apelido e unico: a reserva e o perfil sao gravados juntos.
+async function claimNickname(nickname){
+  const slug=nickname.toLowerCase(),owner=uid;
+  await runTransaction(db,async tx=>{
+    const nickRef=doc(db,'nicknames',slug),profileRef=doc(db,'profiles',owner);
+    const [n,p]=await Promise.all([tx.get(nickRef),tx.get(profileRef)]);
+    if(n.exists()&&n.data().uid!==owner)throw new Error('taken');
+    if(p.exists()&&p.data().slug!==slug)throw new Error('taken');
+    if(!n.exists())tx.set(nickRef,{uid:owner});
+    if(!p.exists())tx.set(profileRef,{uid:owner,nickname,slug});
+  });
+  profile={uid:owner,nickname};
+}
+
+async function createAccount(nickname,email,password){
+  if(!profile){
+    // Confere antes de criar o login, para nao deixar uma conta sem apelido.
+    const taken=await getDoc(doc(db,'nicknames',nickname.toLowerCase()));
+    if(taken.exists()&&taken.data().uid!==uid)throw new Error('taken');
+  }
+  if(!hasLogin){
+    // Transforma o visitante anonimo em conta: o uid e os palpites continuam os mesmos.
+    await linkWithCredential(auth.currentUser,EmailAuthProvider.credential(email,password));
+    hasLogin=true;
+  }
+  if(!profile)await claimNickname(nickname);
+  setStatus('accountStatus',t('accountCreated'));
+  startVoting();
+}
+
+function startVoting(){
+  renderAccount();
+  renderPeople();
+  index=firstMissing();
+  editingId=null;
+  navigate('predictions');
+}
+
+async function submitAccount(e){
   e.preventDefault();
-  if(!uid){setStatus('accountStatus',t('loading'));return;}
-  const nickname=$('nickname').value.trim(),pin=$('pin').value;
-  if(!/^[A-Za-z0-9_-]{3,24}$/.test(nickname)||!/^[0-9]{6}$/.test(pin))return;
+  if(authBusy)return;
+  if(!authReady){setStatus('accountStatus',t('loading'));return;}
+  const nickname=$('nickname').value.trim(),email=$('email').value.trim(),password=$('password').value;
+  const onlyNickname=hasLogin&&!profile,signup=onlyNickname||authMode==='signup';
+  if(signup&&!profile&&!/^[A-Za-z0-9_-]{3,24}$/.test(nickname)){setStatus('accountStatus',t('nicknameBad'),true);return;}
+  if(signup&&!onlyNickname&&password.length<PASSWORD_MIN){setStatus('accountStatus',t('passwordShort'),true);return;}
+  authBusy=$('accountSubmit').disabled=true;
+  setStatus('accountStatus',t('working'));
   try{
-    if(profile){
-      const stored=localStorage.getItem(localPinKey());
-      if(!stored||stored!==await hashPin(pin)){setStatus('accountStatus',t('pinBad'),true);return;}
-    }else{
-      const slug=nickname.toLowerCase();
-      await runTransaction(db,async tx=>{
-        const nickRef=doc(db,'nicknames',slug),profileRef=doc(db,'profiles',uid);
-        const [n,p]=await Promise.all([tx.get(nickRef),tx.get(profileRef)]);
-        if(n.exists()&&n.data().uid!==uid)throw new Error('taken');
-        if(p.exists()&&p.data().nickname.toLowerCase()!==slug)throw new Error('taken');
-        if(!n.exists())tx.set(nickRef,{uid});
-        if(!p.exists())tx.set(profileRef,{uid,nickname,slug});
-      });
-      profile={uid,nickname};
-      localStorage.setItem(localPinKey(),await hashPin(pin));
+    if(signup)await createAccount(nickname,email,password);
+    else{
+      voteAfterLogin=true; // loadUser continua daqui.
+      await signInWithEmailAndPassword(auth,email,password);
     }
-    unlocked=true;
-    sessionStorage.setItem('grammy-unlocked-'+uid,'yes');
-    setStatus('accountStatus',t('accountCreated'));
-    $('pin').value='';
-    renderAccount();
-    index=firstMissing();
-    editingId=null;
-    navigate('predictions');
+    $('password').value='';
   }catch(err){
-    console.error(err);
-    setStatus('accountStatus',t(err.message==='taken'?'already':'offline'),true);
+    voteAfterLogin=false;
+    console.error(err.code||err);
+    setStatus('accountStatus',authError(err),true);
+    renderAccount();
+  }finally{
+    authBusy=$('accountSubmit').disabled=false;
   }
 }
 
-$('accountForm').addEventListener('submit',registerAccount);
+async function resetPassword(){
+  const email=$('email').value.trim();
+  if(!email||!$('email').validity.valid){setStatus('accountStatus',t('emailNeeded'),true);$('email').focus();return;}
+  $('forgot').disabled=true;
+  try{
+    auth.languageCode=lang==='pt'?'pt-BR':'en';
+    await sendPasswordResetEmail(auth,email);
+    setStatus('accountStatus',t('resetSent'));
+  }catch(err){
+    // Nao revela se o e-mail tem conta ou nao.
+    if(err.code==='auth/user-not-found')setStatus('accountStatus',t('resetSent'));
+    else{console.error(err.code||err);setStatus('accountStatus',authError(err),true);}
+  }finally{
+    $('forgot').disabled=false;
+  }
+}
+
+async function logout(){
+  stopListening();
+  authMode='signin';
+  try{
+    await signOut(auth);
+    setStatus('accountStatus',t('signedOut'));
+  }catch(err){
+    console.error(err);
+    setStatus('accountStatus',t('offline'),true);
+  }
+}
+
+$('accountForm').addEventListener('submit',submitAccount);
+$('forgot').addEventListener('click',resetPassword);
+document.querySelectorAll('#authTabs button').forEach(b=>b.addEventListener('click',()=>{authMode=b.dataset.mode;setStatus('accountStatus','');renderAccount();}));
+$('showPassword').addEventListener('click',()=>{
+  const show=$('password').type==='password';
+  $('password').type=show?'text':'password';
+  $('showPassword').setAttribute('aria-pressed',String(show));
+});
+setupPlayer($('voteCard'),()=>setStatus('voteStatus',t('previewBad'),true));
 $('profileForm').addEventListener('submit',saveProfile);
 $('photoFile').addEventListener('change',choosePhoto);
 $('photoRemove').addEventListener('click',()=>{draftPhoto='';editProfile();});
 for(const id of ['personName','personBio'])$(id).addEventListener('input',editProfile);
 $('startBtn').addEventListener('click',()=>{
   if(!authReady){setStatus('homeStatus',t('loading'));return;}
-  if(unlocked&&profile){editingId=null;index=firstMissing();navigate('predictions');}else navigate('account');
+  if(canPlay()){editingId=null;index=firstMissing();navigate('predictions');}else navigate('account');
 });
 $('previous').addEventListener('click',()=>{if(index>0){index--;renderVote();setStatus('voteStatus','');}});
 $('confirm').addEventListener('click',saveStep);
@@ -323,48 +414,68 @@ $('voteCard').addEventListener('change',e=>{
   setStatus('voteStatus','');
 });
 $('language').addEventListener('click',()=>{lang=lang==='pt'?'en':'pt';localStorage.setItem('grammy-lang',lang);applyLanguage();});
-$('logout').addEventListener('click',()=>{unlocked=false;profileDirty=false;sessionStorage.removeItem('grammy-unlocked-'+uid);renderAccount();navigate('account');setStatus('accountStatus',t('locked'));});
+$('logout').addEventListener('click',logout);
 $('picksClose').addEventListener('click',()=>$('picksDialog').close());
 $('picksDialog').addEventListener('click',e=>{if(e.target===$('picksDialog'))$('picksDialog').close();});
 window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)));
+
+// Roda ao abrir o site, ao entrar e ao sair: zera o estado da conta anterior e carrega a atual.
+async function loadUser(user){
+  stopListening();
+  uid=user.uid;
+  hasLogin=!user.isAnonymous;
+  profile=null;
+  picks={};
+  index=0;
+  editingId=null;
+  authReady=peopleReady=profileDirty=false;
+  $('personName').value=$('personBio').value=$('nickname').value='';
+  draftPhoto='';
+  try{
+    const snap=await getDoc(doc(db,'profiles',uid));
+    if(auth.currentUser?.uid!==user.uid)return;
+    if(snap.exists())profile=snap.data();
+    authReady=true;
+    setStatus('homeStatus',t('online'));
+    renderAccount();
+    if(voteAfterLogin){
+      voteAfterLogin=false;
+      setStatus('accountStatus','');
+      navigate(canPlay()?'predictions':'account');
+    }else if($('predictions').classList.contains('active'))navigate('predictions');
+    // Sem as regras novas do Firestore, esta leitura falha e o site segue so com os apelidos.
+    const stopPeople=onSnapshot(collection(db,'people'),s=>{
+      if(!peopleReady){peopleReady=true;profileDirty=false;}
+      people=new Map(s.docs.map(x=>x.data()).map(data=>[data.uid,cleanPerson(data)]));
+      renderPeople();
+    },e=>console.warn('Perfis indisponiveis. Publique as regras de firestore.rules.',e));
+    const stopPicks=onSnapshot(collection(db,'picks'),s=>{
+      players=s.docs.map(x=>x.data());
+      const own=players.find(p=>p.uid===uid),previous=picks;
+      picks=own?.picks||{};
+      if(!saving&&!editingId&&!samePicks(previous,picks)){
+        if(!complete())index=firstMissing();
+        renderVote();
+      }
+      renderPeople();
+    },e=>{console.error(e);setStatus('homeStatus',t('offline'),true);});
+    stopListening=()=>{stopPeople();stopPicks();stopListening=()=>{};};
+  }catch(e){
+    console.error(e);
+    voteAfterLogin=false;
+    setStatus('homeStatus',t('offline'),true);
+    if($('account').classList.contains('active'))setStatus('accountStatus',t('offline'),true);
+  }
+}
 
 async function init(){
   $('accountArt').innerHTML=slices((categories.find(c=>c.id==='album')||categories[0])?.nominees.slice(0,5)||[]);
   applyLanguage();
   navigate('home');
   onAuthStateChanged(auth,async user=>{
-    if(!user){
-      try{await signInAnonymously(auth);}catch(e){console.error(e);setStatus('homeStatus',t('offline'),true);}
-      return;
-    }
-    uid=user.uid;
-    setStatus('homeStatus',t('online'));
-    try{
-      const snap=await getDoc(doc(db,'profiles',uid));
-      if(snap.exists()){
-        profile=snap.data();
-        unlocked=sessionStorage.getItem('grammy-unlocked-'+uid)==='yes'&&!!localStorage.getItem(localPinKey());
-      }
-      authReady=true;
-      renderAccount();
-      if(location.hash==='#predictions'&&unlocked)navigate('predictions');
-      // Sem as regras novas do Firestore, esta leitura falha e o site segue so com os apelidos.
-      onSnapshot(collection(db,'people'),s=>{
-        if(!peopleReady){peopleReady=true;profileDirty=false;}
-        people=new Map(s.docs.map(x=>x.data()).map(data=>[data.uid,cleanPerson(data)]));
-        renderPeople();
-      },e=>console.warn('Perfis indisponiveis. Publique as regras de firestore.rules.',e));
-      onSnapshot(collection(db,'picks'),s=>{
-        players=s.docs.map(x=>x.data());
-        const own=players.find(p=>p.uid===uid),previous=picks;
-        picks=own?.picks||{};
-        if(!saving&&!editingId&&!samePicks(previous,picks)){
-          if(!complete())index=firstMissing();
-          renderVote();
-        }
-        renderPeople();
-      },e=>{console.error(e);setStatus('homeStatus',t('offline'),true);});
-    }catch(e){console.error(e);setStatus('homeStatus',t('offline'),true);}
+    if(user){loadUser(user);return;}
+    // Visitantes entram como anonimos para poder ver o ranking e as previsoes.
+    try{await signInAnonymously(auth);}catch(e){console.error(e);setStatus('homeStatus',t('offline'),true);}
   });
 }
 init();
